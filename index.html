@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی پک-من</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        header {
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: #ffcc00;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.7);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0c0;
+            margin-bottom: 20px;
+        }
+        
+        .game-container {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+        
+        .stat {
+            font-size: 1.2rem;
+        }
+        
+        .score {
+            color: #ffcc00;
+        }
+        
+        .lives {
+            color: #ff5252;
+        }
+        
+        .level {
+            color: #4fc3f7;
+        }
+        
+        #game-board {
+            background: #000;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        button {
+            background: linear-gradient(to bottom, #ffcc00, #ff9800);
+            border: none;
+            border-radius: 50px;
+            color: #000;
+            font-weight: bold;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 204, 0, 0.4);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 204, 0, 0.6);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        #start-btn {
+            background: linear-gradient(to bottom, #4caf50, #2e7d32);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+        
+        #start-btn:hover {
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.6);
+        }
+        
+        #pause-btn {
+            background: linear-gradient(to bottom, #2196f3, #0d47a1);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+        
+        #pause-btn:hover {
+            box-shadow: 0 8px 20px rgba(33, 150, 243, 0.6);
+        }
+        
+        #reset-btn {
+            background: linear-gradient(to bottom, #f44336, #b71c1c);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+        }
+        
+        #reset-btn:hover {
+            box-shadow: 0 8px 20px rgba(244, 67, 54, 0.6);
+        }
+        
+        .instructions {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: right;
+        }
+        
+        .instructions h2 {
+            color: #ffcc00;
+            margin-bottom: 10px;
+        }
+        
+        .instructions p {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        
+        .key {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 3px 8px;
+            border-radius: 5px;
+            margin: 0 5px;
+            font-family: monospace;
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>پک-من</h1>
+            <p class="subtitle">بازی کلاسیک پک-من با گرافیک مدرن</p>
+        </header>
+        
+        <div class="game-container">
+            <div class="stats">
+                <div class="stat score">امتیاز: <span id="score">0</span></div>
+                <div class="stat lives">جان: <span id="lives">3</span></div>
+                <div class="stat level">مرحله: <span id="level">1</span></div>
+            </div>
+            
+            <canvas id="game-board" width="600" height="400"></canvas>
+            
+            <div class="controls">
+                <button id="start-btn">شروع بازی</button>
+                <button id="pause-btn">توقف</button>
+                <button id="reset-btn">شروع مجدد</button>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h2>راهنمای بازی</h2>
+            <p>از کلیدهای <span class="key">↑</span> <span class="key">↓</span> <span class="key">→</span> <span class="key">←</span> برای حرکت پک-من استفاده کنید.</p>
+            <p>تمام نقاط را جمع کنید و از اشباح فرار کنید!</p>
+            <p>با جمع کردن نقاط بزرگ، می‌توانید برای مدت کوتاهی اشباح را بخورید!</p>
+        </div>
+    </div>
+
+    <script>
+        // دریافت المان‌های DOM
+        const canvas = document.getElementById('game-board');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const livesElement = document.getElementById('lives');
+        const levelElement = document.getElementById('level');
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        
+        // تنظیمات بازی
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+        
+        // وضعیت بازی
+        let score = 0;
+        let lives = 3;
+        let level = 1;
+        let gameRunning = false;
+        let gamePaused = false;
+        
+        // پک-من
+        const pacman = {
+            x: 10,
+            y: 10,
+            speed: 5,
+            direction: 'right',
+            nextDirection: 'right',
+            mouthOpen: 0,
+            mouthSpeed: 0.2,
+            mouthMax: 0.7
+        };
+        
+        // اشباح
+        const ghosts = [
+            { x: 15, y: 10, color: '#ff0000', speed: 2, direction: 'left' },
+            { x: 15, y: 12, color: '#ff00ff', speed: 2, direction: 'up' },
+            { x: 12, y: 15, color: '#00ffff', speed: 2, direction: 'right' },
+            { x: 18, y: 15, color: '#ffa500', speed: 2, direction: 'down' }
+        ];
+        
+        // نقاط
+        let dots = [];
+        let powerDots = [];
+        
+        // ایجاد نقاط روی صفحه
+        function createDots() {
+            dots = [];
+            powerDots = [];
+            
+            for (let y = 1; y < tileCount - 1; y++) {
+                for (let x = 1; x < tileCount - 1; x++) {
+                    // ایجاد نقاط در بیشتر موقعیت‌ها
+                    if (Math.random() > 0.2) {
+                        dots.push({ x, y });
+                    }
+                }
+            }
+            
+            // ایجاد نقاط قدرت در گوشه‌ها
+            powerDots.push({ x: 2, y: 2 });
+            powerDots.push({ x: tileCount - 3, y: 2 });
+            powerDots.push({ x: 2, y: tileCount - 3 });
+            powerDots.push({ x: tileCount - 3, y: tileCount - 3 });
+        }
+        
+        // ترسیم پک-من
+        function drawPacman() {
+            ctx.save();
+            ctx.translate(
+                pacman.x * gridSize + gridSize / 2,
+                pacman.y * gridSize + gridSize / 2
+            );
+            
+            // چرخش بر اساس جهت
+            let rotation = 0;
+            switch (pacman.direction) {
+                case 'right': rotation = 0; break;
+                case 'down': rotation = Math.PI / 2; break;
+                case 'left': rotation = Math.PI; break;
+                case 'up': rotation = Math.PI * 1.5; break;
+            }
+            ctx.rotate(rotation);
+            
+            // رسم پک-من
+            ctx.fillStyle = '#ffcc00';
+            ctx.beginPath();
+            ctx.arc(0, 0, gridSize / 2 - 2, pacman.mouthOpen, Math.PI * 2 - pacman.mouthOpen);
+            ctx.lineTo(0, 0);
+            ctx.fill();
+            
+            ctx.restore();
+            
+            // به‌روزرسانی دهان
+            pacman.mouthOpen += pacman.mouthSpeed;
+            if (pacman.mouthOpen > pacman.mouthMax || pacman.mouthOpen < 0) {
+                pacman.mouthSpeed = -pacman.mouthSpeed;
+            }
+        }
+        
+        // ترسیم اشباح
+        function drawGhosts() {
+            ghosts.forEach(ghost => {
+                ctx.fillStyle = ghost.color;
+                
+                // بدن شبح
+                ctx.beginPath();
+                ctx.arc(
+                    ghost.x * gridSize + gridSize / 2,
+                    ghost.y * gridSize + gridSize / 2,
+                    gridSize / 2 - 2,
+                    Math.PI,
+                    Math.PI * 2
+                );
+                ctx.lineTo(
+                    (ghost.x + 1) * gridSize - 2,
+                    ghost.y * gridSize + gridSize / 2 + gridSize / 2 - 2
+                );
+                ctx.fill();
+                
+                // چشم‌ها
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(
+                    ghost.x * gridSize + gridSize / 2 - 4,
+                    ghost.y * gridSize + gridSize / 2 - 2,
+                    3,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.arc(
+                    ghost.x * gridSize + gridSize / 2 + 4,
+                    ghost.y * gridSize + gridSize / 2 - 2,
+                    3,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
+                
+                // مردمک چشم‌ها
+                ctx.fillStyle = 'blue';
+                let pupilOffsetX = 0;
+                let pupilOffsetY = 0;
+                
+                switch (ghost.direction) {
+                    case 'left': pupilOffsetX = -2; break;
+                    case 'right': pupilOffsetX = 2; break;
+                    case 'up': pupilOffsetY = -2; break;
+                    case 'down': pupilOffsetY = 2; break;
+                }
+                
+                ctx.beginPath();
+                ctx.arc(
+                    ghost.x * gridSize + gridSize / 2 - 4 + pupilOffsetX,
+                    ghost.y * gridSize + gridSize / 2 - 2 + pupilOffsetY,
+                    1.5,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.arc(
+                    ghost.x * gridSize + gridSize / 2 + 4 + pupilOffsetX,
+                    ghost.y * gridSize + gridSize / 2 - 2 + pupilOffsetY,
+                    1.5,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
+            });
+        }
+        
+        // ترسیم نقاط
+        function drawDots() {
+            ctx.fillStyle = '#ffffff';
+            dots.forEach(dot => {
+                ctx.beginPath();
+                ctx.arc(
+                    dot.x * gridSize + gridSize / 2,
+                    dot.y * gridSize + gridSize / 2,
+                    3,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
+            });
+            
+            ctx.fillStyle = '#ffffff';
+            powerDots.forEach(dot => {
+                ctx.beginPath();
+                ctx.arc(
+                    dot.x * gridSize + gridSize / 2,
+                    dot.y * gridSize + gridSize / 2,
+                    6,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
+            });
+        }
+        
+        // حرکت پک-من
+        function movePacman() {
+            // بررسی حرکت بعدی
+            if (canMove(pacman.nextDirection)) {
+                pacman.direction = pacman.nextDirection;
+            }
+            
+            // حرکت در جهت فعلی
+            if (canMove(pacman.direction)) {
+                switch (pacman.direction) {
+                    case 'left': pacman.x -= pacman.speed / 10; break;
+                    case 'up': pacman.y -= pacman.speed / 10; break;
+                    case 'right': pacman.x += pacman.speed / 10; break;
+                    case 'down': pacman.y += pacman.speed / 10; break;
+                }
+            }
+            
+            // تلپورت از یک سمت به سمت دیگر
+            if (pacman.x < 0) pacman.x = tileCount - 1;
+            if (pacman.x >= tileCount) pacman.x = 0;
+            if (pacman.y < 0) pacman.y = tileCount - 1;
+            if (pacman.y >= tileCount) pacman.y = 0;
+            
+            // جمع کردن نقاط
+            checkDotCollision();
+        }
+        
+        // بررسی امکان حرکت در یک جهت
+        function canMove(direction) {
+            let testX = pacman.x;
+            let testY = pacman.y;
+            
+            switch (direction) {
+                case 'left': testX -= 0.5; break;
+                case 'up': testY -= 0.5; break;
+                case 'right': testX += 0.5; break;
+                case 'down': testY += 0.5; break;
+            }
+            
+            // بررسی برخورد با دیوار (در این نسخه ساده، هیچ دیواری نداریم)
+            return true;
+        }
+        
+        // حرکت اشباح
+        function moveGhosts() {
+            ghosts.forEach(ghost => {
+                // حرکت ساده تصادفی
+                if (Math.random() < 0.05) {
+                    const directions = ['left', 'up', 'right', 'down'];
+                    ghost.direction = directions[Math.floor(Math.random() * directions.length)];
+                }
+                
+                switch (ghost.direction) {
+                    case 'left': ghost.x -= ghost.speed / 10; break;
+                    case 'up': ghost.y -= ghost.speed / 10; break;
+                    case 'right': ghost.x += ghost.speed / 10; break;
+                    case 'down': ghost.y += ghost.speed / 10; break;
+                }
+                
+                // تلپورت از یک سمت به سمت دیگر
+                if (ghost.x < 0) ghost.x = tileCount - 1;
+                if (ghost.x >= tileCount) ghost.x = 0;
+                if (ghost.y < 0) ghost.y = tileCount - 1;
+                if (ghost.y >= tileCount) ghost.y = 0;
+            });
+        }
+        
+        // بررسی برخورد با نقاط
+        function checkDotCollision() {
+            // بررسی نقاط معمولی
+            for (let i = dots.length - 1; i >= 0; i--) {
+                const dot = dots[i];
+                if (
+                    Math.abs(pacman.x - dot.x) < 0.5 &&
+                    Math.abs(pacman.y - dot.y) < 0.5
+                ) {
+                    dots.splice(i, 1);
+                    score += 10;
+                    updateStats();
+                }
+            }
+            
+            // بررسی نقاط قدرت
+            for (let i = powerDots.length - 1; i >= 0; i--) {
+                const dot = powerDots[i];
+                if (
+                    Math.abs(pacman.x - dot.x) < 0.5 &&
+                    Math.abs(pacman.y - dot.y) < 0.5
+                ) {
+                    powerDots.splice(i, 1);
+                    score += 50;
+                    updateStats();
+                    // در اینجا می‌توانید حالت قدرت را فعال کنید
+                }
+            }
+            
+            // اگر تمام نقاط جمع شد، مرحله بعد
+            if (dots.length === 0 && powerDots.length === 0) {
+                levelUp();
+            }
+        }
+        
+        // بررسی برخورد با اشباح
+        function checkGhostCollision() {
+            ghosts.forEach(ghost => {
+                if (
+                    Math.abs(pacman.x - ghost.x) < 0.8 &&
+                    Math.abs(pacman.y - ghost.y) < 0.8
+                ) {
+                    // اگر حالت قدرت فعال بود، شبح را بخورید
+                    // در غیر این صورت، جان از دست بدهید
+                    loseLife();
+                }
+            });
+        }
+        
+        // از دست دادن جان
+        function loseLife() {
+            lives--;
+            updateStats();
+            
+            if (lives <= 0) {
+                gameOver();
+            } else {
+                // بازنشانی موقعیت‌ها
+                resetPositions();
+            }
+        }
+        
+        // افزایش مرحله
+        function levelUp() {
+            level++;
+            updateStats();
+            resetPositions();
+            createDots();
+            
+            // افزایش سرعت اشباح
+            ghosts.forEach(ghost => {
+                ghost.speed += 0.025;
+            });
+        }
+        
+        // بازی تمام شد
+        function gameOver() {
+            gameRunning = false;
+            alert(`بازی تمام شد! امتیاز نهایی شما: ${score}`);
+            resetGame();
+        }
+        
+        // بازنشانی موقعیت‌ها
+        function resetPositions() {
+            pacman.x = 10;
+            pacman.y = 10;
+            pacman.direction = 'right';
+            pacman.nextDirection = 'right';
+            
+            ghosts[0].x = 15;
+            ghosts[0].y = 10;
+            ghosts[1].x = 15;
+            ghosts[1].y = 12;
+            ghosts[2].x = 12;
+            ghosts[2].y = 15;
+            ghosts[3].x = 18;
+            ghosts[3].y = 15;
+        }
+        
+        // بازنشانی کامل بازی
+        function resetGame() {
+            score = 0;
+            lives = 3;
+            level = 1;
+            updateStats();
+            resetPositions();
+            createDots();
+            
+            // بازنشانی سرعت اشباح
+            ghosts.forEach(ghost => {
+                ghost.speed = 2;
+            });
+        }
+        
+        // به‌روزرسانی آمار بازی
+        function updateStats() {
+            scoreElement.textContent = score;
+            livesElement.textContent = lives;
+            levelElement.textContent = level;
+        }
+        
+        // حلقه اصلی بازی
+        function gameLoop() {
+            if (!gameRunning || gamePaused) return;
+            
+            // پاک کردن صفحه
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // به‌روزرسانی و ترسیم المان‌های بازی
+            movePacman();
+            moveGhosts();
+            checkGhostCollision();
+            
+            drawDots();
+            drawPacman();
+            drawGhosts();
+            
+            // درخواست فریم بعدی
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // کنترل‌های صفحه‌کلید
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning) return;
+            
+            switch (e.key) {
+                case 'ArrowUp':
+                case 'Up':
+                    pacman.nextDirection = 'up';
+                    break;
+                case 'ArrowDown':
+                case 'Down':
+                    pacman.nextDirection = 'down';
+                    break;
+                case 'ArrowLeft':
+                case 'Left':
+                    pacman.nextDirection = 'left';
+                    break;
+                case 'ArrowRight':
+                case 'Right':
+                    pacman.nextDirection = 'right';
+                    break;
+            }
+        });
+        
+        // کنترل‌های دکمه
+        startBtn.addEventListener('click', () => {
+            if (!gameRunning) {
+                gameRunning = true;
+                gamePaused = false;
+                resetGame();
+                gameLoop();
+            }
+        });
+        
+        pauseBtn.addEventListener('click', () => {
+            if (gameRunning) {
+                gamePaused = !gamePaused;
+                pauseBtn.textContent = gamePaused ? 'ادامه' : 'توقف';
+                
+                if (!gamePaused) {
+                    gameLoop();
+                }
+            }
+        });
+        
+        resetBtn.addEventListener('click', () => {
+            resetGame();
+            if (gameRunning) {
+                gameLoop();
+            }
+        });
+        
+        // مقداردهی اولیه
+        createDots();
+        updateStats();
+        
+        // ترسیم صفحه اولیه
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        drawDots();
+        drawPacman();
+        drawGhosts();
+        
+        // اضافه کردن پیام خوش‌آمدگویی
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#ffcc00';
+        ctx.font = '24px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('برای شروع بازی دکمه "شروع بازی" را بزنید', canvas.width / 2, canvas.height / 2);
+    </script>
+</body>
+</html>
